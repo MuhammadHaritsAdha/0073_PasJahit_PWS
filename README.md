@@ -5,6 +5,8 @@ Layanan Backend REST API untuk aplikasi manajemen usaha jahit **PasJahit** berba
 - **Mahasiswa:** Muhammad Harits Adha (NIM `20240140073`)
 - **Repositori Backend:** [0073_PasJahit_PWS](https://github.com/MuhammadHaritsAdha/0073_PasJahit_PWS)
 - **Repositori Mobile (Android):** [0073_PasJahit](https://github.com/MuhammadHaritsAdha/0073_PasJahit)
+- **Deployment Produksi:** [https://0073pasjahitpws.vercel.app](https://0073pasjahitpws.vercel.app)
+- **Dokumentasi Swagger Produksi:** [https://0073pasjahitpws.vercel.app/api-docs](https://0073pasjahitpws.vercel.app/api-docs)
 
 ---
 

@@ -7,6 +7,10 @@
   },
   "servers": [
     {
+      "url": "https://0073pasjahitpws.vercel.app",
+      "description": "Production (Vercel)"
+    },
+    {
       "url": "http://localhost:3000",
       "description": "Local Development"
     }
