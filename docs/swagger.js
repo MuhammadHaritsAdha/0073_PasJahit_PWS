@@ -1,8 +1,16 @@
 const swaggerUi = require('swagger-ui-express');
-const swaggerDocument = require('./openapi.json');
+const openapiDocument = require('./openapi.json');
 
-const setupSwagger = (app) => {
-  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+const CSS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui.min.css';
+const JS_URLS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-standalone-preset.js'
+];
+
+const swaggerUiOptions = {
+  customCssUrl: CSS_URL,
+  customJs: JS_URLS,
+  customSiteTitle: 'PasJahit REST API Docs'
 };
 
-module.exports = setupSwagger;
+module.exports = { swaggerUi, openapiDocument, swaggerUiOptions };

@@ -8,6 +8,7 @@ const customerRoutes = require('./routes/customerRoutes');
 const garmentModelRoutes = require('./routes/garmentModelRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const fittingRoutes = require('./routes/fittingRoutes');
+const { swaggerUi, openapiDocument, swaggerUiOptions } = require('./docs/swagger');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,6 +17,7 @@ app.use(cors());
 app.use(express.json());
 
 // Dokumentasi Swagger UI
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapiDocument, swaggerUiOptions));
 setupSwagger(app);
 
 // Cek status server
