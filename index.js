@@ -18,7 +18,6 @@ app.use(express.json());
 
 // Dokumentasi Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapiDocument, swaggerUiOptions));
-setupSwagger(app);
 
 // Cek status server
 app.get('/api/health', (req, res) => {
