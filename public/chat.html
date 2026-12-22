@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asisten PasJahit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/chat.css" />
+</head>
+<body>
+  <div class="chat-shell">
+    <div class="chat-card">
+      <header class="header">
+        <div class="brand">
+          <div class="monogram">PJ</div>
+          <div>
+            <h1>Asisten PasJahit</h1>
+            <p>Konsultasi Katalog, Pesanan &amp; Fitting</p>
+          </div>
+        </div>
+        <div class="status-badge">
+          <span class="dot"></span>
+          <span>Siap Melayani</span>
+        </div>
+      </header>
+
+      <div id="messages" class="messages">
+        <div class="message-row bot-row">
+          <div class="avatar">PJ</div>
+          <div class="bubble bot">Selamat datang di Asisten PasJahit. Silakan tanyakan ringkasan pesanan, katalog model, jadwal fitting, atau panduan ukuran dan bahan kain.</div>
+        </div>
+      </div>
+
+      <div class="quick-wrap">
+        <div class="quick">
+          <button type="button" onclick="sendQuick('Ringkasan pesanan')">Ringkasan Pesanan</button>
+          <button type="button" onclick="sendQuick('Daftar katalog model')">Katalog Model</button>
+          <button type="button" onclick="sendQuick('Info jadwal fitting')">Jadwal Fitting</button>
+          <button type="button" onclick="sendQuick('Panduan ukuran lingkar dada')">Panduan Ukuran</button>
+          <button type="button" onclick="sendQuick('Rekomendasi kain kebaya')">Rekomendasi Kain</button>
+        </div>
+      </div>
+
+      <form class="input-row" onsubmit="handleSubmit(event)">
+        <input id="input" type="text" placeholder="Tulis pertanyaan Anda di sini..." autocomplete="off" />
+        <button type="submit" aria-label="Kirim pesan">
+          <span>Kirim</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const messagesEl = document.getElementById('messages');
+    const inputEl = document.getElementById('input');
+
+    function addBubble(text, role) {
+      const row = document.createElement('div');
+      row.className = 'message-row ' + (role === 'user' ? 'user-row' : 'bot-row');
+
+      if (role === 'bot') {
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.textContent = 'PJ';
+        row.appendChild(avatar);
+      }
+
+      const div = document.createElement('div');
+      div.className = 'bubble ' + role;
+      div.textContent = text;
+      row.appendChild(div);
+
+      messagesEl.appendChild(row);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+      addBubble(text, 'user');
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        addBubble(data.reply || data.message || 'Maaf, belum ada respons dari server.', 'bot');
+      } catch {
+        addBubble('Koneksi ke server terputus. Silakan coba beberapa saat lagi.', 'bot');
+      }
+    }
+
+    function sendQuick(text) {
+      sendMessage(text);
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = '';
+      sendMessage(text);
+    }
+  </script>
+</body>
+</html>
