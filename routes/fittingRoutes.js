@@ -5,7 +5,7 @@ const {
   createFitting,
   updateFitting,
   deleteFitting
-} = require('../controller/fittingController');
+} = require('../controllers/fittingController');
 
 const router = express.Router();
 

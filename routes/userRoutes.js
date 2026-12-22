@@ -1,6 +1,6 @@
 const express = require('express');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
-const { getUsers, createUser, updateUser, deleteUser } = require('../controller/userController');
+const { getUsers, createUser, updateUser, deleteUser } = require('../controllers/userController');
 
 const router = express.Router();
 

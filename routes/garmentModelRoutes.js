@@ -5,7 +5,7 @@ const {
   createGarmentModel,
   updateGarmentModel,
   deleteGarmentModel
-} = require('../controller/garmentModelController');
+} = require('../controllers/garmentModelController');
 
 const router = express.Router();
 
