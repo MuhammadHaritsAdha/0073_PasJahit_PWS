@@ -830,6 +830,51 @@
           }
         }
       }
+    },
+    "/api/chat": {
+      "post": {
+        "tags": ["Chatbot"],
+        "summary": "Kirim pesan ke Asisten PasJahit",
+        "description": "Endpoint chatbot untuk menanyakan ringkasan data pesanan, katalog model pakaian, jadwal fitting, panduan ukuran tubuh, dan rekomendasi kain.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["message"],
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "example": "Ringkasan pesanan"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Balasan dari Asisten PasJahit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reply": {
+                      "type": "string",
+                      "example": "Ringkasan data PasJahit saat ini:\n- Pelanggan: 3\n- Katalog Model: 3\n- Pesanan: 1\n- Jadwal Fitting: 1"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pesan kosong atau tidak valid"
+          }
+        }
+      }
     }
   }
 }
