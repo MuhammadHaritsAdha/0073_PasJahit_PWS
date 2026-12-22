@@ -5,8 +5,9 @@ Layanan Backend REST API untuk aplikasi manajemen usaha jahit **PasJahit** berba
 - **Mahasiswa:** Muhammad Harits Adha (NIM `20240140073`)
 - **Repositori Backend:** [0073_PasJahit_PWS](https://github.com/MuhammadHaritsAdha/0073_PasJahit_PWS)
 - **Repositori Mobile (Android):** [0073_PasJahit](https://github.com/MuhammadHaritsAdha/0073_PasJahit)
-- **Deployment Produksi:** [https://0073pasjahitpws.vercel.app](https://0073pasjahitpws.vercel.app)
-- **Dokumentasi Swagger Produksi:** [https://0073pasjahitpws.vercel.app/api-docs](https://0073pasjahitpws.vercel.app/api-docs)
+- **Live API (Vercel):** https://0073pasjahitpws.vercel.app
+- **Swagger UI:** https://0073pasjahitpws.vercel.app/api-docs
+- **Chatbot UI (Asisten PasJahit):** https://0073pasjahitpws.vercel.app/chat
 
 ---
 
@@ -33,13 +34,14 @@ Layanan Backend REST API untuk aplikasi manajemen usaha jahit **PasJahit** berba
 | :--- | :-: | :--- |
 | Setup proyek Express.js, Vercel & Sequelize CLI | ✅ | `index.js` di root, `vercel.json`, `.sequelizerc`, `config/config.js`, `config/db.js`. |
 | Skema database & 6 model Sequelize terpisah | ✅ | `database/schema.sql`, `database/seed.js`, 6 model di `models/` + relasi di `models/index.js`. |
-| Autentikasi JWT, Refresh Token & Role Middleware | ✅ | `utils/token.js`, `middleware/auth.js`, `controller/authController.js`, `routes/authRoutes.js`. |
-| CRUDS Karyawan (`/api/users`) | ✅ | Khusus `admin` (`controller/userController.js`, `routes/userRoutes.js`). |
-| CRUDS Pelanggan (`/api/customers`) | ✅ | `controller/customerController.js`, `routes/customerRoutes.js`. |
-| CRUDS Model Pakaian (`/api/garment-models`) | ✅ | `controller/garmentModelController.js`, `routes/garmentModelRoutes.js`. |
-| CRUDS Pesanan (`/api/orders`) | ✅ | `controller/orderController.js`, `routes/orderRoutes.js`. |
-| CRUDS Fitting (`/api/fittings`) | ✅ | `controller/fittingController.js`, `routes/fittingRoutes.js`. |
+| Autentikasi JWT, Refresh Token & Role Middleware | ✅ | `utils/token.js`, `middleware/auth.js`, `controllers/authController.js`, `routes/authRoutes.js`. |
+| CRUDS Karyawan (`/api/users`) | ✅ | Khusus `admin` (`controllers/userController.js`, `routes/userRoutes.js`). |
+| CRUDS Pelanggan (`/api/customers`) | ✅ | `controllers/customerController.js`, `routes/customerRoutes.js`. |
+| CRUDS Model Pakaian (`/api/garment-models`) | ✅ | `controllers/garmentModelController.js`, `routes/garmentModelRoutes.js`. |
+| CRUDS Pesanan (`/api/orders`) | ✅ | `controllers/orderController.js`, `routes/orderRoutes.js`. |
+| CRUDS Fitting (`/api/fittings`) | ✅ | `controllers/fittingController.js`, `routes/fittingRoutes.js`. |
 | Dokumentasi OpenAPI 3.0 & Swagger UI | ✅ | Dipisah ke `docs/openapi.json` dan `docs/swagger.js`, tersedia di `/api-docs`. |
+| Chatbot Asisten PasJahit (`POST /api/chat`, `GET /chat`) | ✅ | API, UI `public/chat.html` dan `public/chat.css`, serta dokumentasi `POST /api/chat` di Swagger UI. |
 
 ---
 
@@ -47,20 +49,21 @@ Layanan Backend REST API untuk aplikasi manajemen usaha jahit **PasJahit** berba
 
 Berikut adalah linimasa pengembangan repositori `0073_PasJahit_PWS` berdasarkan riwayat Git commit:
 
-### Minggu 1 (14 – 20 Desember 2026)
-- **Setup Proyek & Konfigurasi** (`48b7d6d`, `6b75e7b`, `8fda931`, `ac7b994`, `f481121`): Inisialisasi repositori dan `.gitignore`, konfigurasi `package.json`, `package-lock.json`, `.sequelizerc`, serta konfigurasi deployment `vercel.json`.
-- **Konfigurasi Database & Sequelize** (`4b942f2`, `d9e99df`, `580a04a`, `469ea8f`): Menambahkan `config/config.js` untuk Sequelize CLI, `config/db.js` untuk koneksi PostgreSQL & Sequelize, skrip DDL 6 tabel (`database/schema.sql`), serta skrip seeding akun admin pertama (`database/seed.js`).
-- **6 Model Sequelize Terpisah & Relasi** (`074b235`, `0965839`, `a26f528`, `951c4f7`, `5154735`, `814afca`, `1bade47`): Memecah model menjadi 1 file per entitas (`User`, `RefreshToken`, `Customer`, `GarmentModel`, `Order`, `Fitting`) serta mendefinisikan relasi `hasMany`/`belongsTo` dan export di `models/index.js`.
-- **Modul Autentikasi JWT** (`19f271a`, `d07583c`, `b5651eb`, `8ddada5`): Menambahkan utilitas JWT dan hashing token (`utils/token.js`), middleware autentikasi dan otorisasi peran (`middleware/auth.js`), serta controller dan routing `/api/auth` untuk `login`, `refresh`, dan `logout`.
+### Minggu ke-1 (14 – 20 Desember 2026)
+- **Setup Proyek & Konfigurasi:** Inisialisasi repositori dan `.gitignore`, konfigurasi `package.json`, `package-lock.json`, `.sequelizerc`, serta konfigurasi deployment `vercel.json`.
+- **Konfigurasi Database & Sequelize:** Menambahkan `config/config.js` untuk Sequelize CLI, `config/db.js` untuk koneksi PostgreSQL & Sequelize, skrip DDL 6 tabel (`database/schema.sql`), serta skrip seeding akun admin pertama (`database/seed.js`).
+- **6 Model Sequelize Terpisah & Relasi:** Memecah model menjadi 1 file per entitas (`User`, `RefreshToken`, `Customer`, `GarmentModel`, `Order`, `Fitting`) serta mendefinisikan relasi `hasMany`/`belongsTo` dan export di `models/index.js`.
+- **Modul Autentikasi JWT:** Menambahkan utilitas JWT dan hashing token (`utils/token.js`), middleware autentikasi dan otorisasi peran (`middleware/auth.js`), serta controller dan routing `/api/auth` untuk `login`, `refresh`, dan `logout`.
 
-### Minggu 2 (21 – 27 Desember 2026)
-- **Modul CRUDS Karyawan (`users`)** (`51983ed`, `35cf682`): Menambahkan `controller/userController.js` dan `routes/userRoutes.js` khusus `admin`.
-- **Modul CRUDS Pelanggan (`customers`)** (`b170534`, `9199d46`): Menambahkan `controller/customerController.js` dan `routes/customerRoutes.js`.
-- **Modul CRUDS Katalog Model Pakaian (`garment-models`)** (`70d70fa`, `862ce23`): Menambahkan `controller/garmentModelController.js` dan `routes/garmentModelRoutes.js`.
-- **Modul CRUDS Pesanan (`orders`)** (`9f2bd05`, `6d8c086`): Menambahkan `controller/orderController.js` dan `routes/orderRoutes.js` beserta penyimpanan ukuran tubuh.
-- **Modul CRUDS Jadwal Fitting (`fittings`)** (`1f40cd1`, `687cc7d`): Menambahkan `controller/fittingController.js` dan `routes/fittingRoutes.js`.
-- **Dokumentasi OpenAPI & Swagger UI** (`c802e21`, `d0af3b3`): Memisahkan spesifikasi OpenAPI 3.0 ke `docs/openapi.json` dan konfigurasi Swagger UI ke `docs/swagger.js`.
-- **Finalisasi Server & README** (`d55defe`): Mendaftarkan seluruh rute API dan Swagger UI pada `index.js` di root proyek serta memperbarui `README.md`.
+### Minggu ke-2 (21 – 27 Desember 2026)
+- **Modul CRUDS Karyawan (`users`):** Menambahkan `controllers/userController.js` dan `routes/userRoutes.js` khusus `admin`.
+- **Modul CRUDS Pelanggan (`customers`):** Menambahkan `controllers/customerController.js` dan `routes/customerRoutes.js`.
+- **Modul CRUDS Katalog Model Pakaian (`garment-models`):** Menambahkan `controllers/garmentModelController.js` dan `routes/garmentModelRoutes.js`.
+- **Modul CRUDS Pesanan (`orders`):** Menambahkan `controllers/orderController.js` dan `routes/orderRoutes.js` beserta penyimpanan ukuran tubuh.
+- **Modul CRUDS Jadwal Fitting (`fittings`):** Menambahkan `controllers/fittingController.js` dan `routes/fittingRoutes.js`.
+- **Dokumentasi OpenAPI & Swagger UI:** Memisahkan spesifikasi OpenAPI 3.0 ke `docs/openapi.json` dan konfigurasi Swagger UI ke `docs/swagger.js`.
+- **Finalisasi Server:** Mendaftarkan seluruh rute API dan Swagger UI pada `index.js` di root proyek.
+- **Chatbot Asisten PasJahit, dokumentasi & validasi** (`5424dbd`, `2e3b376`, `f12fa8c`): Menambahkan endpoint `POST /api/chat` dan UI `GET /chat` (`public/chat.html`, `public/chat.css`), melengkapi validasi, mengganti `controller/` menjadi `controllers/`, serta mendokumentasikan endpoint di `docs/openapi.json` untuk Swagger UI.
 
 ---
 
@@ -121,8 +124,9 @@ Server berjalan pada `http://localhost:3000` (atau sesuai `PORT`).
 ├── config/
 │   ├── config.js
 │   └── db.js
-├── controller/
+├── controllers/
 │   ├── authController.js
+│   ├── chatController.js
 │   ├── customerController.js
 │   ├── fittingController.js
 │   ├── garmentModelController.js
@@ -136,6 +140,9 @@ Server berjalan pada `http://localhost:3000` (atau sesuai `PORT`).
 │   └── swagger.js
 ├── middleware/
 │   └── auth.js
+├── public/
+│   ├── chat.css
+│   └── chat.html
 ├── models/
 │   ├── customer.js
 │   ├── fitting.js
@@ -146,6 +153,7 @@ Server berjalan pada `http://localhost:3000` (atau sesuai `PORT`).
 │   └── user.js
 ├── routes/
 │   ├── authRoutes.js
+│   ├── chatRoutes.js
 │   ├── customerRoutes.js
 │   ├── fittingRoutes.js
 │   ├── garmentModelRoutes.js
