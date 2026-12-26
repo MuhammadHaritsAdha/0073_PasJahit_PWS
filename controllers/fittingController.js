@@ -7,9 +7,7 @@ async function getFittings(req, res, next) {
     const status = (req.query.status || '').trim();
     const where = {};
 
-    if (status) {
-      where.status = status;
-    }
+    if (status) where.status = status;
 
     const fittings = await Fitting.findAll({
       where,
@@ -53,22 +51,29 @@ async function createFitting(req, res, next) {
       return res.status(400).json({ message: 'order_id dan fitting_date wajib diisi' });
     }
 
+    if (Number.isNaN(Date.parse(fitting_date))) {
+      return res.status(400).json({ message: 'Format tanggal fitting tidak valid' });
+    }
+
     const order = await Order.findByPk(order_id);
     if (!order) {
       return res.status(404).json({ message: 'Pesanan tidak ditemukan' });
     }
 
-    // Batas maksimal 3 jadwal fitting per pesanan sesuai SRS
     const count = await Fitting.count({ where: { order_id } });
     if (count >= 3) {
       return res.status(400).json({ message: 'Maksimal 3 jadwal fitting per pesanan' });
     }
 
+    if (notes && String(notes).trim().length > 500) {
+      return res.status(400).json({ message: 'Catatan maksimal 500 karakter' });
+    }
+
     const fitting = await Fitting.create({
       order_id,
       fitting_date,
-      status: status ? status.trim() : 'Terjadwal',
-      notes: notes ? notes.trim() : null
+      status: status ? String(status).trim() : 'Terjadwal',
+      notes: notes ? String(notes).trim() : null
     });
 
     return res.status(201).json({
@@ -92,9 +97,19 @@ async function updateFitting(req, res, next) {
     }
 
     const updates = {};
-    if (fitting_date !== undefined) updates.fitting_date = fitting_date;
-    if (status !== undefined) updates.status = status.trim();
-    if (notes !== undefined) updates.notes = notes ? notes.trim() : null;
+    if (fitting_date !== undefined) {
+      if (Number.isNaN(Date.parse(fitting_date))) {
+        return res.status(400).json({ message: 'Format tanggal fitting tidak valid' });
+      }
+      updates.fitting_date = fitting_date;
+    }
+    if (status !== undefined) updates.status = String(status).trim();
+    if (notes !== undefined) {
+      if (notes && String(notes).trim().length > 500) {
+        return res.status(400).json({ message: 'Catatan maksimal 500 karakter' });
+      }
+      updates.notes = notes ? String(notes).trim() : null;
+    }
 
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ message: 'Tidak ada data yang diperbarui' });
