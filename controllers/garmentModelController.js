@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
 const { GarmentModel } = require('../models');
+const { validateName, validatePrice, validateUrl } = require('../utils/validators');
 
 // GET /api/garment-models?search=...&category=...
 async function getGarmentModels(req, res, next) {
@@ -33,19 +34,34 @@ async function getGarmentModels(req, res, next) {
 async function createGarmentModel(req, res, next) {
   try {
     const { name, category, base_price, description, image_url } = req.body;
-    if (!name || !category || base_price === undefined) {
-      return res.status(400).json({ message: 'Nama, kategori, dan harga dasar wajib diisi' });
+
+    const nameError = validateName(name, 'Nama model');
+    if (nameError) {
+      return res.status(400).json({ message: nameError });
     }
 
-    const numericPrice = Number(base_price);
-    if (Number.isNaN(numericPrice) || numericPrice <= 0) {
-      return res.status(400).json({ message: 'Harga dasar harus berupa angka lebih dari 0' });
+    if (typeof category !== 'string' || !category.trim()) {
+      return res.status(400).json({ message: 'Kategori wajib diisi' });
+    }
+
+    const priceError = validatePrice(base_price, 'Harga dasar', 1000);
+    if (priceError) {
+      return res.status(400).json({ message: priceError });
+    }
+
+    const urlError = validateUrl(image_url, 'URL gambar');
+    if (urlError) {
+      return res.status(400).json({ message: urlError });
+    }
+
+    if (description && description.trim().length > 500) {
+      return res.status(400).json({ message: 'Deskripsi maksimal 500 karakter' });
     }
 
     const model = await GarmentModel.create({
       name: name.trim(),
       category: category.trim(),
-      base_price: numericPrice,
+      base_price: Number(base_price),
       description: description ? description.trim() : null,
       image_url: image_url ? image_url.trim() : null
     });
@@ -71,17 +87,44 @@ async function updateGarmentModel(req, res, next) {
     }
 
     const updates = {};
-    if (name !== undefined) updates.name = name.trim();
-    if (category !== undefined) updates.category = category.trim();
-    if (base_price !== undefined) {
-      const numericPrice = Number(base_price);
-      if (Number.isNaN(numericPrice) || numericPrice <= 0) {
-        return res.status(400).json({ message: 'Harga dasar harus berupa angka lebih dari 0' });
+
+    if (name !== undefined) {
+      const nameError = validateName(name, 'Nama model');
+      if (nameError) {
+        return res.status(400).json({ message: nameError });
       }
-      updates.base_price = numericPrice;
+      updates.name = name.trim();
     }
-    if (description !== undefined) updates.description = description ? description.trim() : null;
-    if (image_url !== undefined) updates.image_url = image_url ? image_url.trim() : null;
+
+    if (category !== undefined) {
+      if (typeof category !== 'string' || !category.trim()) {
+        return res.status(400).json({ message: 'Kategori wajib diisi' });
+      }
+      updates.category = category.trim();
+    }
+
+    if (base_price !== undefined) {
+      const priceError = validatePrice(base_price, 'Harga dasar', 1000);
+      if (priceError) {
+        return res.status(400).json({ message: priceError });
+      }
+      updates.base_price = Number(base_price);
+    }
+
+    if (description !== undefined) {
+      if (description && description.trim().length > 500) {
+        return res.status(400).json({ message: 'Deskripsi maksimal 500 karakter' });
+      }
+      updates.description = description ? description.trim() : null;
+    }
+
+    if (image_url !== undefined) {
+      const urlError = validateUrl(image_url, 'URL gambar');
+      if (urlError) {
+        return res.status(400).json({ message: urlError });
+      }
+      updates.image_url = image_url ? image_url.trim() : null;
+    }
 
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ message: 'Tidak ada data yang diperbarui' });
