@@ -42,6 +42,7 @@ Layanan Backend REST API untuk aplikasi manajemen usaha jahit **PasJahit** berba
 | CRUDS Fitting (`/api/fittings`) | ✅ | `controllers/fittingController.js`, `routes/fittingRoutes.js`. |
 | Dokumentasi OpenAPI 3.0 & Swagger UI | ✅ | Dipisah ke `docs/openapi.json` dan `docs/swagger.js`, tersedia di `/api-docs`. |
 | Chatbot Asisten PasJahit (`POST /api/chat`, `GET /chat`) | ✅ | API, UI `public/chat.html` dan `public/chat.css`, serta dokumentasi `POST /api/chat` di Swagger UI. |
+| Validasi Input Ketat | ✅ | Helper terpusat `utils/validators.js` diterapkan pada seluruh controller: validasi nama, email, role, nomor HP, harga, ukuran tubuh, URL gambar, tanggal fitting, dan batas catatan. |
 
 ---
 
@@ -63,7 +64,8 @@ Berikut adalah linimasa pengembangan repositori `0073_PasJahit_PWS` berdasarkan 
 - **Modul CRUDS Jadwal Fitting (`fittings`):** Menambahkan `controllers/fittingController.js` dan `routes/fittingRoutes.js`.
 - **Dokumentasi OpenAPI & Swagger UI:** Memisahkan spesifikasi OpenAPI 3.0 ke `docs/openapi.json` dan konfigurasi Swagger UI ke `docs/swagger.js`.
 - **Finalisasi Server:** Mendaftarkan seluruh rute API dan Swagger UI pada `index.js` di root proyek.
-- **Chatbot Asisten PasJahit, dokumentasi & validasi** (`5424dbd`, `2e3b376`, `f12fa8c`): Menambahkan endpoint `POST /api/chat` dan UI `GET /chat` (`public/chat.html`, `public/chat.css`), melengkapi validasi, mengganti `controller/` menjadi `controllers/`, serta mendokumentasikan endpoint di `docs/openapi.json` untuk Swagger UI.
+- **Chatbot Asisten PasJahit & Swagger UI** (`2e3b376`, `5424dbd`, `f12fa8c`, `b2b173f`): Mengganti `controller/` menjadi `controllers/`, menambahkan endpoint `POST /api/chat`, tampilan web `GET /chat` (`public/chat.html` dan `public/chat.css`), serta dokumentasi endpoint chatbot di `docs/openapi.json`.
+- **Validasi Input Ketat Terpusat** (`c8c061e`, `a07f5fd`, `c34a92e`, `4f1374e`, `5a7ed74`, `eadfe27`): Menambahkan helper `utils/validators.js` dan menerapkan validasi ketat pada `userController`, `customerController`, `garmentModelController`, `orderController`, dan `fittingController` (nama hanya huruf, nomor HP 10–15 digit, harga bulat minimal Rp 1.000, ukuran tubuh > 0, batas catatan 500 karakter, dan format tanggal fitting).
 
 ---
 
@@ -124,7 +126,7 @@ Server berjalan pada `http://localhost:3000` (atau sesuai `PORT`).
 ├── config/
 │   ├── config.js
 │   └── db.js
-├── controllers/
+├── controllers/  # Menggantikan nama folder controller/
 │   ├── authController.js
 │   ├── chatController.js
 │   ├── customerController.js
@@ -136,7 +138,7 @@ Server berjalan pada `http://localhost:3000` (atau sesuai `PORT`).
 │   ├── schema.sql
 │   └── seed.js
 ├── docs/
-│   ├── openapi.json
+│   ├── openapi.json  # Termasuk dokumentasi endpoint POST /api/chat
 │   └── swagger.js
 ├── middleware/
 │   └── auth.js
@@ -160,7 +162,8 @@ Server berjalan pada `http://localhost:3000` (atau sesuai `PORT`).
 │   ├── orderRoutes.js
 │   └── userRoutes.js
 ├── utils/
-│   └── token.js
+│   ├── token.js
+│   └── validators.js  # Helper validasi terpusat: nama huruf, HP 10–15 digit, email, harga bulat ≥ Rp 1.000, ukuran > 0, URL gambar
 ├── .gitignore
 ├── .sequelizerc
 ├── index.js
