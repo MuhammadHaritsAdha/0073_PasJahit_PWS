@@ -1,5 +1,13 @@
-const { Op } = require('sequelize');
 const { Order, Customer, GarmentModel, User, Fitting } = require('../models');
+const { validatePrice, validateMeasurement } = require('../utils/validators');
+
+const MEASUREMENT_LABELS = {
+  chest: 'Lingkar dada',
+  waist: 'Lingkar pinggang',
+  hip: 'Lingkar panggul',
+  shoulder: 'Lebar bahu',
+  length: 'Panjang pakaian'
+};
 
 // GET /api/orders?search=...&status=...
 async function getOrders(req, res, next) {
@@ -8,28 +16,27 @@ async function getOrders(req, res, next) {
     const status = (req.query.status || '').trim();
     const where = {};
 
-    if (status) {
-      where.status = { [Op.iLike]: status };
-    }
+    if (status) where.status = status;
 
     const orders = await Order.findAll({
       where,
       include: [
         { model: Customer, as: 'customer', attributes: ['id', 'name', 'phone'] },
         { model: GarmentModel, as: 'garmentModel', attributes: ['id', 'name', 'category', 'base_price'] },
-        { model: User, as: 'tailor', attributes: ['id', 'name', 'role'] },
-        { model: Fitting, as: 'fittings', attributes: ['id', 'fitting_date', 'status', 'notes'] }
+        { model: User, as: 'tailor', attributes: ['id', 'name', 'email'] },
+        { model: Fitting, as: 'fittings' }
       ],
       order: [['created_at', 'DESC']]
     });
 
     const filtered = search
-      ? orders.filter((order) => {
+      ? orders.filter((item) => {
           const q = search.toLowerCase();
           return (
-            order.customer?.name?.toLowerCase().includes(q) ||
-            order.garmentModel?.name?.toLowerCase().includes(q) ||
-            order.status?.toLowerCase().includes(q)
+            item.customer?.name?.toLowerCase().includes(q) ||
+            item.garmentModel?.name?.toLowerCase().includes(q) ||
+            item.status?.toLowerCase().includes(q) ||
+            item.notes?.toLowerCase().includes(q)
           );
         })
       : orders;
@@ -61,38 +68,42 @@ async function createOrder(req, res, next) {
       return res.status(400).json({ message: 'customer_id dan model_id wajib diisi' });
     }
 
-    const model = await GarmentModel.findByPk(model_id);
-    if (!model) {
-      return res.status(404).json({ message: 'Model pakaian tidak ditemukan' });
-    }
-
     const customer = await Customer.findByPk(customer_id);
-    if (!customer) {
-      return res.status(404).json({ message: 'Pelanggan tidak ditemukan' });
+    if (!customer) return res.status(404).json({ message: 'Pelanggan tidak ditemukan' });
+
+    const garmentModel = await GarmentModel.findByPk(model_id);
+    if (!garmentModel) return res.status(404).json({ message: 'Model pakaian tidak ditemukan' });
+
+    const measurements = { chest, waist, hip, shoulder, length };
+    for (const [key, val] of Object.entries(measurements)) {
+      const errMsg = validateMeasurement(val, MEASUREMENT_LABELS[key]);
+      if (errMsg) return res.status(400).json({ message: errMsg });
     }
 
-    const finalPrice = price !== undefined ? Number(price) : Number(model.base_price);
-    if (Number.isNaN(finalPrice) || finalPrice <= 0) {
-      return res.status(400).json({ message: 'Harga pesanan harus berupa angka lebih dari 0' });
+    const priceError = validatePrice(price, 'Harga pesanan', 1000);
+    if (priceError) return res.status(400).json({ message: priceError });
+
+    if (notes && String(notes).trim().length > 500) {
+      return res.status(400).json({ message: 'Catatan maksimal 500 karakter' });
     }
 
     const order = await Order.create({
-      user_id: req.user.id,
+      user_id: req.user?.id || null,
       customer_id,
       model_id,
-      chest: chest ?? null,
-      waist: waist ?? null,
-      hip: hip ?? null,
-      shoulder: shoulder ?? null,
-      length: length ?? null,
-      price: finalPrice,
+      chest: Number(chest),
+      waist: Number(waist),
+      hip: Number(hip),
+      shoulder: Number(shoulder),
+      length: Number(length),
+      price: Number(price),
       due_date: due_date || null,
-      status: status ? status.trim() : 'Proses',
-      notes: notes ? notes.trim() : null
+      status: status ? String(status).trim() : 'Proses',
+      notes: notes ? String(notes).trim() : null
     });
 
     return res.status(201).json({
-      message: 'Pesanan berhasil dibuat',
+      message: 'Pesanan berhasil ditambahkan',
       data: order
     });
   } catch (err) {
@@ -104,17 +115,7 @@ async function createOrder(req, res, next) {
 async function updateOrder(req, res, next) {
   try {
     const { id } = req.params;
-    const {
-      chest,
-      waist,
-      hip,
-      shoulder,
-      length,
-      price,
-      due_date,
-      status,
-      notes
-    } = req.body;
+    const { chest, waist, hip, shoulder, length, price, due_date, status, notes } = req.body;
 
     const order = await Order.findByPk(id);
     if (!order) {
@@ -122,25 +123,31 @@ async function updateOrder(req, res, next) {
     }
 
     const updates = {};
-    if (chest !== undefined) updates.chest = chest;
-    if (waist !== undefined) updates.waist = waist;
-    if (hip !== undefined) updates.hip = hip;
-    if (shoulder !== undefined) updates.shoulder = shoulder;
-    if (length !== undefined) updates.length = length;
-    if (due_date !== undefined) updates.due_date = due_date || null;
-    if (status !== undefined) updates.status = status.trim();
-    if (notes !== undefined) updates.notes = notes ? notes.trim() : null;
+    const measurements = { chest, waist, hip, shoulder, length };
+    for (const [key, val] of Object.entries(measurements)) {
+      if (val !== undefined) {
+        const errMsg = validateMeasurement(val, MEASUREMENT_LABELS[key]);
+        if (errMsg) return res.status(400).json({ message: errMsg });
+        updates[key] = Number(val);
+      }
+    }
 
-    // Pembatasan SRS: hanya admin yang boleh mengubah price
     if (price !== undefined) {
-      if (req.user.role !== 'admin') {
-        return res.status(403).json({ message: 'Hanya admin yang diizinkan mengubah harga pesanan' });
+      if (req.user?.role !== 'admin') {
+        return res.status(403).json({ message: 'Hanya admin yang dapat mengubah harga pesanan' });
       }
-      const numericPrice = Number(price);
-      if (Number.isNaN(numericPrice) || numericPrice <= 0) {
-        return res.status(400).json({ message: 'Harga pesanan harus berupa angka lebih dari 0' });
+      const priceError = validatePrice(price, 'Harga pesanan', 1000);
+      if (priceError) return res.status(400).json({ message: priceError });
+      updates.price = Number(price);
+    }
+
+    if (due_date !== undefined) updates.due_date = due_date || null;
+    if (status !== undefined) updates.status = String(status).trim();
+    if (notes !== undefined) {
+      if (notes && String(notes).trim().length > 500) {
+        return res.status(400).json({ message: 'Catatan maksimal 500 karakter' });
       }
-      updates.price = numericPrice;
+      updates.notes = notes ? String(notes).trim() : null;
     }
 
     if (Object.keys(updates).length === 0) {
