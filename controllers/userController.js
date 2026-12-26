@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const { Op } = require('sequelize');
 const { User } = require('../models');
+const { validateName, validateEmail } = require('../utils/validators');
 
 // GET /api/users?search=...
 async function getUsers(req, res, next) {
@@ -28,17 +29,27 @@ async function getUsers(req, res, next) {
   }
 }
 
-// POST /api/users (Register akun staf oleh admin)
+// POST /api/users (khusus admin)
 async function createUser(req, res, next) {
   try {
     const { name, email, password, role } = req.body;
-    if (!name || !email || !password) {
-      return res.status(400).json({ message: 'Nama, email, dan password wajib diisi' });
+
+    const nameError = validateName(name, 'Nama pengguna');
+    if (nameError) return res.status(400).json({ message: nameError });
+
+    const emailError = validateEmail(email);
+    if (emailError) return res.status(400).json({ message: emailError });
+
+    if (typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ message: 'Kata sandi minimal 6 karakter' });
     }
 
-    const userRole = role === 'admin' ? 'admin' : 'tailor';
-    const passwordHash = await bcrypt.hash(password, 10);
+    const userRole = role === undefined ? 'tailor' : String(role).trim();
+    if (!['admin', 'tailor'].includes(userRole)) {
+      return res.status(400).json({ message: 'Role harus admin atau tailor' });
+    }
 
+    const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({
       name: name.trim(),
       email: email.trim().toLowerCase(),
@@ -65,7 +76,7 @@ async function createUser(req, res, next) {
   }
 }
 
-// PUT /api/users/:id
+// PUT /api/users/:id (khusus admin)
 async function updateUser(req, res, next) {
   try {
     const { id } = req.params;
@@ -77,15 +88,31 @@ async function updateUser(req, res, next) {
     }
 
     const updates = {};
-    if (name !== undefined) updates.name = name.trim();
-    if (email !== undefined) updates.email = email.trim().toLowerCase();
+
+    if (name !== undefined) {
+      const nameError = validateName(name, 'Nama pengguna');
+      if (nameError) return res.status(400).json({ message: nameError });
+      updates.name = name.trim();
+    }
+
+    if (email !== undefined) {
+      const emailError = validateEmail(email);
+      if (emailError) return res.status(400).json({ message: emailError });
+      updates.email = email.trim().toLowerCase();
+    }
+
     if (role !== undefined) {
-      if (!['admin', 'tailor'].includes(role)) {
+      const userRole = String(role).trim();
+      if (!['admin', 'tailor'].includes(userRole)) {
         return res.status(400).json({ message: 'Role harus admin atau tailor' });
       }
-      updates.role = role;
+      updates.role = userRole;
     }
-    if (password) {
+
+    if (password !== undefined && password !== '') {
+      if (typeof password !== 'string' || password.length < 6) {
+        return res.status(400).json({ message: 'Kata sandi minimal 6 karakter' });
+      }
       updates.password_hash = await bcrypt.hash(password, 10);
     }
 
@@ -114,11 +141,12 @@ async function updateUser(req, res, next) {
   }
 }
 
-// DELETE /api/users/:id
+// DELETE /api/users/:id (khusus admin)
 async function deleteUser(req, res, next) {
   try {
     const { id } = req.params;
-    if (req.user.id === id) {
+
+    if (req.user?.id === id) {
       return res.status(400).json({ message: 'Tidak dapat menghapus akun sendiri yang sedang aktif' });
     }
 
