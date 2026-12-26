@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
 const { Customer } = require('../models');
+const { validateName, validatePhone } = require('../utils/validators');
 
 // GET /api/customers?search=...
 async function getCustomers(req, res, next) {
@@ -29,14 +30,21 @@ async function getCustomers(req, res, next) {
 async function createCustomer(req, res, next) {
   try {
     const { name, phone, address } = req.body;
-    if (!name || !phone) {
-      return res.status(400).json({ message: 'Nama dan nomor HP wajib diisi' });
+
+    const nameError = validateName(name, 'Nama pelanggan');
+    if (nameError) return res.status(400).json({ message: nameError });
+
+    const phoneError = validatePhone(phone);
+    if (phoneError) return res.status(400).json({ message: phoneError });
+
+    if (address && String(address).trim().length > 255) {
+      return res.status(400).json({ message: 'Alamat maksimal 255 karakter' });
     }
 
     const customer = await Customer.create({
       name: name.trim(),
       phone: phone.trim(),
-      address: address ? address.trim() : null
+      address: address ? String(address).trim() : null
     });
 
     return res.status(201).json({
@@ -57,20 +65,37 @@ async function updateCustomer(req, res, next) {
     const { id } = req.params;
     const { name, phone, address } = req.body;
 
-    if (!name || !phone) {
-      return res.status(400).json({ message: 'Nama dan nomor HP wajib diisi' });
-    }
-
     const customer = await Customer.findByPk(id);
     if (!customer) {
       return res.status(404).json({ message: 'Pelanggan tidak ditemukan' });
     }
 
-    await customer.update({
-      name: name.trim(),
-      phone: phone.trim(),
-      address: address ? address.trim() : null
-    });
+    const updates = {};
+
+    if (name !== undefined) {
+      const nameError = validateName(name, 'Nama pelanggan');
+      if (nameError) return res.status(400).json({ message: nameError });
+      updates.name = name.trim();
+    }
+
+    if (phone !== undefined) {
+      const phoneError = validatePhone(phone);
+      if (phoneError) return res.status(400).json({ message: phoneError });
+      updates.phone = phone.trim();
+    }
+
+    if (address !== undefined) {
+      if (address && String(address).trim().length > 255) {
+        return res.status(400).json({ message: 'Alamat maksimal 255 karakter' });
+      }
+      updates.address = address ? String(address).trim() : null;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: 'Tidak ada data yang diperbarui' });
+    }
+
+    await customer.update(updates);
 
     return res.status(200).json({
       message: 'Data pelanggan berhasil diperbarui',
